@@ -240,11 +240,104 @@ const changeCurrentPassword=asyncHandler(async(req,res)=>{
     }
 })
 
+const getCurrentUser=asyncHandler(async(req,res)=>{
+    return res
+    .status(200)
+    .json(200,req.user,"Current user fetched successfully")
+})
+
+const updateAccountdetails=asyncHandler(async(req,res)=>{
+    const {fullName,email}=req.body
+
+    if(!fullName || !email){
+        throw new ApiError(400,"All fields are required")
+    }
+    const user=User.findByIdAndUpdate(
+        req.user?.id,
+        {
+            $set:{
+                fullName,
+                email:email
+            }
+        },
+        {new:true}
+    ).select("-password")
+
+    return res
+    .status(200)
+    .json(new ApiResponse(200,"Account details updated successfully"))
+})
+
+const updateUserAvatar=asyncHandler(async(req,res)=>{
+    const avatorLocalpath=req.file?.path
+
+    if(!avatorLocalpath){
+        throw new ApiError(400,"Avator files is missing")
+    }
+
+        const avator=await uploadOnCloudinary
+        (avatorLocalpath)
+
+        if(!avator.url){
+            throw new ApiError(400,"Error while uploading on avator")
+        }
+
+        const user=await User.findByIdAndUpadte(req.user?._id,
+            {
+                $set:{
+                    avator:avator.url
+                }
+            },
+            {new:true}
+        ).select("-password")
+
+        return res
+        .status(200)
+        .json(
+            new ApiResponse(200,user,"Avator updated successfully")
+        )
+    
+})
+
+const updateUserCoverImage=asyncHandler(async(req,res)=>{
+    const coverImageLocalpath=req.file?.path
+
+    if(!coverImageLocalpathLocalpath){
+        throw new ApiError(400,"Cover Image  file is missing")
+    }
+
+        const coverImage=await uploadOnCloudinary
+        (coverImageLocalpathLocalpath)
+
+        if(!coverImage.url){
+            throw new ApiError(400,"Error while uploading on avator")
+        }
+
+        const user=await User.findByIdAndUpadte(req.user?._id,
+            {
+                $set:{
+                    coverImage:coverImage.url
+                }
+            },
+            {new:true}
+        ).select("-password")
+
+        return res
+        .status(200)
+        .json(
+            new ApiResponse(200,user,"Cover image updated successfully")
+        )
+    
+})
+
 export {
     registerUser,
     loginUser,
     logoutUser,
     refreshAccessToken,
-    changeCurrentPassword
+    changeCurrentPassword,
+    getCurrentUser,
+    updateAccountdetails,
+    updateUserAvatar
 
 }
