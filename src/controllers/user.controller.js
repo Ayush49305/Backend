@@ -472,6 +472,7 @@ export {
     getCurrentUser,
     updateAccountdetails,
     updateUserAvatar,
+    updateUserCoverImage,
     getUserChannelProfile,
     getwatchHistory
 
