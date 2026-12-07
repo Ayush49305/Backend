@@ -258,8 +258,8 @@ const updateAccountdetails=asyncHandler(async(req,res)=>{
     if(!fullName || !email){
         throw new ApiError(400,"All fields are required")
     }
-    const user=User.findByIdAndUpdate(
-        req.user?.id,
+    const user=await User.findByIdAndUpdate(
+        req.user?._id,
         {
             $set:{
                 fullName,
@@ -334,6 +334,48 @@ const updateUserCoverImage=asyncHandler(async(req,res)=>{
             new ApiResponse(200,user,"Cover image updated successfully")
         )
     
+})
+
+const getUserChannelProfile=asyncHandler(async(req,res)=>{
+    const {username}=req.paarams
+
+    if(username?.trim()){
+        throw new ApiError(400,"Username is missing")
+    }
+
+    const channel=await User.aggregate([
+        {
+            $match:{
+                username: username?.toLowerCase()
+            }
+        },
+        {
+            $lookup:{
+                from:"subscriptions",
+                localField: "_id",
+                foreignField: "channel",
+                as: "subscribers"
+            }
+        },
+        {
+            $lookup:{
+                from:"subscriptions",
+                localField: "_id",
+                foreignField: "subscriber",
+                as: "subscribedTo"
+            }
+        },
+        {
+            $addFields: {
+                subscriptionCount:{
+                    $size: "$subscribers"
+                },
+                channelsSubscribedToCount:{
+                    $size:"$subscribedTo"
+                }
+            }
+        }
+    ])
 })
 
 export {
