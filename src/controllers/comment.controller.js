@@ -5,23 +5,39 @@ import {ApiResponse} from "../utils/ApiResponse.js"
 import {asyncHandler} from "../utils/asyncHandler.js"
 
 const getVideoComments = asyncHandler(async (req, res) => {
-    //TODO: get all comments for a video
+    
     const {videoId} = req.params
     const {page = 1, limit = 10} = req.query
 
-    const comments = await Comment.aggregatePaginate(
-        Comment.aggregate([
+    const commentsAggragate = Comment.aggregate([
+      
             {
-                // What aggregation stage should we use?
-                // Match comments using videoId
+                $match:{
+                    video:new mongoose.Types.ObjectId(videoId)
+                }
             }
-        ]),
-        {
-            // Add page and limit here
-        }
+    ]);
+
+    const comments=await comment.aggregatePaginate(commentsAggregate,
+            {
+                page:Number(page),
+                limit:Number(limit)
+            }
+
+           
     );
 
+    return res
+    .status(200)
+    .json(
+        new ApiResponse(
+            200,
+            commnts,
+            "Comments fetched successfully"
+        )
+    )
 })
+
 
 const addComment = asyncHandler(async (req, res) => {
     // TODO: add a comment to a video
