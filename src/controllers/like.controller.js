@@ -107,40 +107,8 @@ const toggleTweetLike = asyncHandler(async (req, res) => {
 // Get All Liked Videos
 const getLikedVideos = asyncHandler(async (req, res) => {
 
-    const userId = req.user?._id;
-
-    const likedVideos = await Like.aggregate([
-        {
-            $match: {
-                likedBy: new mongoose.Types.ObjectId(userId),
-                video: { $exists: true, $ne: null }
-            }
-        },
-        {
-            $lookup: {
-                from: "videos",
-                localField: "video",
-                foreignField: "_id",
-                as: "video"
-            }
-        },
-        {
-            $unwind: "$video"
-        },
-        {
-            $replaceRoot: {
-                newRoot: "$video"
-            }
-        }
-    ]);
-
-    return res.status(200).json(
-        new ApiResponse(
-            200,
-            likedVideos,
-            "Liked videos fetched successfully"
-        )
-    );
+    
+    
 });
 
 export {
