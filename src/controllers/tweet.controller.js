@@ -23,7 +23,43 @@ const createTweet = asyncHandler(async (req, res) => {
 })
 
 const getUserTweets = asyncHandler(async (req, res) => {
-    // TODO: get user tweets
+    const { userId } = req.params
+
+    if (!isValidObjectId(userId)) {
+        throw new ApiError(400, "Invalid user ID")
+    }
+
+    const user = await User.findById(userId)
+
+    if (!user) {
+        throw new ApiError(404, "User not found")
+    }
+
+    const { page = 1, limit = 10 } = req.query
+
+    const tweets = await Tweet.aggregatePaginate(
+        Tweet.aggregate([
+            {
+                $match: {
+                    owner: new mongoose.Types.ObjectId(userId)
+                }
+            },
+            {
+                $sort: {
+                    createdAt: -1
+                }
+            }
+        ]),
+        {
+            page: Number(page),
+            limit: Number(limit)
+        }
+    )
+
+    return res
+        .status(200)
+        .json(new ApiResponse(200, tweets, "User tweets fetched successfully"))
+
 })
 
 const updateTweet = asyncHandler(async (req, res) => {
