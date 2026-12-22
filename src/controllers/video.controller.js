@@ -28,8 +28,30 @@ const getAllVideos = asyncHandler(async (req, res) => {
 
         filter.owner = new mongoose.Types.ObjectId(userId)
     }
+    const sortOrder = sortType === "asc" ? 1 : -1
+    const sortCriteria = { [sortBy]: sortOrder }
 
+    const videos = await Video.aggregatePaginate(
+        Video.aggregate([
+            {
+                $match: filter
+            },
+            {
+                $sort: sortCriteria
+            }
+        ]),
+        {
+            page: Number(page),
+            limit: Number(limit)
+        }
+    )
+
+    return res
+        .status(200)
+        .json(new ApiResponse(200, videos, "Videos fetched successfully"))
 })
+
+
 
 const publishAVideo = asyncHandler(async (req, res) => {
     const { title, description} = req.body
