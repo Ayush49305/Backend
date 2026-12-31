@@ -54,7 +54,36 @@ const getChannelStats = asyncHandler(async (req, res) => {
 })
 
 const getChannelVideos = asyncHandler(async (req, res) => {
-    // TODO: Get all the videos uploaded by the channel
+    const { channelId } = req.params
+
+    if (!mongoose.isValidObjectId(channelId)) {
+        throw new ApiError(400, "Invalid channel ID")
+    }
+
+    const { page = 1, limit = 10 } = req.query
+
+    const videos = await Video.aggregatePaginate(
+        Video.aggregate([
+            {
+                $match: {
+                    owner: new mongoose.Types.ObjectId(channelId)
+                }
+            },
+            {
+                $sort: {
+                    createdAt: -1
+                }
+            }
+        ]),
+        {
+            page: Number(page),
+            limit: Number(limit)
+        }
+    )
+
+    return res
+        .status(200)
+        .json(new ApiResponse(200, videos, "Channel videos fetched successfully"))
 })
 
 export {
